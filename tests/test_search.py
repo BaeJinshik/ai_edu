@@ -19,6 +19,16 @@ ICELAND_QUERY = [("Location:", t) for t in ("Hof", "Reykjavik", "Vik", "Selfoss"
     ("Blog post:", "The Great Icelandic Baking Show")]
 
 
+# 원본(Wagtail 2.16) SQLite 검색의 버그: 이미지 색인 항목(「Rye Bread」 pk 39 · 「Misc Breads」 pk 37)이 같은 pk의 빵 페이지
+# (Bagel pk 39 · Arepa pk 37)로 잘못 돌려졌다(모델이 다른 색인 항목의 object_id 충돌). Wagtail 8.1은 모델별로 정확히 찾아 이 거짓 일치가
+# 사라졌다. 원본과 새 판 양쪽에서 통과하도록, 이 알려진 거짓 일치만 비교에서 제외하고 나머지는 엄격히 비교한다(사용자 승인 2026-12-14).
+ORIGINAL_FALSE_MATCHES = {("Bread", "Bagel"), ("Bread", "Arepa")}
+
+
+def true_matches(rows):
+    return [row for row in rows if row not in ORIGINAL_FALSE_MATCHES]
+
+
 def found(client, q, **extra):
     soup = get_soup(client, "/search/", data=dict(q=q, **extra))
     return [(label, title) for label, title, _ in search_results(soup)], soup
@@ -60,7 +70,7 @@ class SearchOnExampleData(S0TestCase):
             with self.subTest(case_id):
                 q = case_id.split(" (")[0]
                 results, soup = found(self.client, q)
-                self.assertCountEqual(results, expected)
+                self.assertCountEqual(true_matches(results), true_matches(expected))
                 if not expected:
                     self.assertEqual(search_message(soup), NO_RESULTS)
 
@@ -88,7 +98,7 @@ class SearchOnExampleData(S0TestCase):
     @covers("F-SEARCH-005", test_id="T-SEARCH-005-FUNC-001")
     def test_search_005_page_out_of_range_shows_last_page(self):
         results, _ = found(self.client, "bread", page="99")
-        self.assertCountEqual(results, BREAD_QUERY)
+        self.assertCountEqual(true_matches(results), true_matches(BREAD_QUERY))
 
     @covers("F-SEARCH-006", test_id="T-SEARCH-006-FUNC-001")
     def test_search_006_query_is_recorded_once_with_daily_hits(self):

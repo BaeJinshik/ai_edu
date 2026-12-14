@@ -31,7 +31,7 @@
    - 🐞 제목과 주소가 다르다: Hof=`/locations/new-york/`, Vik=`/locations/london/`, Selfoss=`/locations/wellington/`
    - ☐ 지도(Google 지도 스크립트)가 보인다 — 외부 서비스라 서버 테스트 대상 아님
 5. **검색** (`/search/?q=`)
-   - ✔ `bread` → 6건, 앞쪽: Bread Bagel · Bread Black bread · Blog post: Bread and Circuses · Blog post: The Great Icelandic Baking Show · Blog post: The Joy of (Baking) Soda · …
+   - ✔ `bread` → **원본 6건 / 새 판 5건**: Bread Black bread · Blog post: Bread and Circuses · The Great Icelandic Baking Show · The Joy of (Baking) Soda · The Greatest Thing Since Sliced Bread. 원본의 6번째 「Bread Bagel」은 **원본 검색의 ID 충돌 거짓 일치**(이미지 「Rye Bread」 pk 39 → 빵 pk 39)였고 새 판에서 사라졌다(🐞22, `breads` → Arepa도 같음)
    - ✔ `yeast` → 1건 「Blog post: Tracking Wild Yeast」 · `Reykjavik` → 1건 「Location: Reykjavik」
    - ✔ 결과가 없으면 「No results found」 · 검색어가 비면 「You didn’t search for anything!」
    - ✔ 범위를 벗어난 쪽(`&page=99`)은 마지막 쪽(10건씩)

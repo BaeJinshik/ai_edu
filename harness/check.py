@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 KIT = ROOT.parent
 START_COMMIT = "e6ce35a651f0"   # legacy-start (BUILD.txt)
-BASE_TAG = "baseline"           # 테스트를 고정한 커밋에 사용자가 다는 태그
+BASE_TAG = "baseline-2"         # 테스트를 고정한 커밋의 태그. baseline(1f4cdf5)은 원본 출력을 처음 기록한 기준점으로 보존, baseline-2는 검색 거짓 일치 기대값 수정(2026-12-14) 반영
 EXPECTED = "tests/expected"
 results = []
 

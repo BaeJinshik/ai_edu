@@ -51,3 +51,4 @@
 
 ## 7. 변경 이력
 - v0.1 초안.
+- v0.2 (2026-12-14, 사용자 승인): 새 판이 **원본 검색의 ID 충돌 버그**(이미지 색인 항목이 같은 pk의 빵 페이지로 잘못 반환 — Bagel · Arepa)를 고쳐 테스트 5개가 실패했다. 기대값을 지우는 대신 「알려진 거짓 일치만 제외하고 비교」하도록 `tests/test_search.py` · `tests/test_api.py`를 고쳐 **원본(`baseline` 커밋)과 새 판 양쪽에서 105개 통과**를 확인했다. 기준점을 **`baseline-2`**로 새로 달고 `harness/check.py`의 `BASE_TAG`를 바꿨다. 원래 기준점 `baseline`(`1f4cdf5`)은 보존한다. `tests/expected/`는 바뀌지 않았다.
