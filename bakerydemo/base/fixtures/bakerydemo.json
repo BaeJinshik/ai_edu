@@ -1133,34 +1133,34 @@
   "model": "wagtailforms.formsubmission",
   "pk": 1,
   "fields": {
-    "form_data": "{\"purpose\": \"Feedback\", \"subject\": \"What's up?\", \"body\": \"Love what you guys are doing with the site so far.\", \"your_name\": \"Scot Hacker\", \"your_email\": \"shacker@birdhouse.org\"}",
+    "form_data": {"purpose": "Feedback", "subject": "What's up?", "body": "Love what you guys are doing with the site so far.", "your_name": "Scot Hacker", "your_email": "shacker@birdhouse.org"},
     "page": 69,
     "submit_time": "2019-02-15T16:56:48.939Z"
   }
 },
 {
-  "model": "wagtailsearch.query",
+  "model": "wagtailsearchpromotions.query",
   "pk": 1,
   "fields": {
     "query_string": "chocolate"
   }
 },
 {
-  "model": "wagtailsearch.query",
+  "model": "wagtailsearchpromotions.query",
   "pk": 2,
   "fields": {
     "query_string": "london"
   }
 },
 {
-  "model": "wagtailsearch.query",
+  "model": "wagtailsearchpromotions.query",
   "pk": 3,
   "fields": {
     "query_string": "circus"
   }
 },
 {
-  "model": "wagtailsearch.querydailyhits",
+  "model": "wagtailsearchpromotions.querydailyhits",
   "pk": 1,
   "fields": {
     "query": 1,
@@ -1169,7 +1169,7 @@
   }
 },
 {
-  "model": "wagtailsearch.querydailyhits",
+  "model": "wagtailsearchpromotions.querydailyhits",
   "pk": 2,
   "fields": {
     "query": 2,
@@ -1178,7 +1178,7 @@
   }
 },
 {
-  "model": "wagtailsearch.querydailyhits",
+  "model": "wagtailsearchpromotions.querydailyhits",
   "pk": 3,
   "fields": {
     "query": 3,
@@ -1455,7 +1455,7 @@
       "Moderators"
     ],
     "page": 1,
-    "permission_type": "add"
+    "permission": ["add_page", "wagtailcore", "page"]
   }
 },
 {
@@ -1466,7 +1466,7 @@
       "Moderators"
     ],
     "page": 1,
-    "permission_type": "edit"
+    "permission": ["change_page", "wagtailcore", "page"]
   }
 },
 {
@@ -1477,7 +1477,7 @@
       "Moderators"
     ],
     "page": 1,
-    "permission_type": "publish"
+    "permission": ["publish_page", "wagtailcore", "page"]
   }
 },
 {
@@ -1488,7 +1488,7 @@
       "Editors"
     ],
     "page": 1,
-    "permission_type": "add"
+    "permission": ["add_page", "wagtailcore", "page"]
   }
 },
 {
@@ -1499,7 +1499,7 @@
       "Editors"
     ],
     "page": 1,
-    "permission_type": "edit"
+    "permission": ["change_page", "wagtailcore", "page"]
   }
 },
 {
@@ -1510,7 +1510,7 @@
       "Moderators"
     ],
     "page": 1,
-    "permission_type": "lock"
+    "permission": ["lock_page", "wagtailcore", "page"]
   }
 },
 {
@@ -1521,6 +1521,7 @@
     "depth": 1,
     "numchild": 1,
     "title": "Root",
+    "locale": 1,
     "draft_title": "Root",
     "slug": "root",
     "content_type": [
@@ -1550,6 +1551,7 @@
     "depth": 3,
     "numchild": 11,
     "title": "Breads",
+    "locale": 1,
     "draft_title": "Breads",
     "slug": "breads",
     "content_type": [
@@ -1579,6 +1581,7 @@
     "depth": 4,
     "numchild": 0,
     "title": "Anadama",
+    "locale": 1,
     "draft_title": "Anadama",
     "slug": "anadama-bread",
     "content_type": [
@@ -1608,6 +1611,7 @@
     "depth": 4,
     "numchild": 0,
     "title": "Anpan",
+    "locale": 1,
     "draft_title": "Anpan",
     "slug": "anpan",
     "content_type": [
@@ -1637,6 +1641,7 @@
     "depth": 4,
     "numchild": 0,
     "title": "Appam",
+    "locale": 1,
     "draft_title": "Appam",
     "slug": "appam-hoppers",
     "content_type": [
@@ -1666,6 +1671,7 @@
     "depth": 4,
     "numchild": 0,
     "title": "Arepa",
+    "locale": 1,
     "draft_title": "Arepa",
     "slug": "arepa",
     "content_type": [
@@ -1695,6 +1701,7 @@
     "depth": 4,
     "numchild": 0,
     "title": "Bagel",
+    "locale": 1,
     "draft_title": "Bagel",
     "slug": "bagel",
     "content_type": [
@@ -1724,6 +1731,7 @@
     "depth": 4,
     "numchild": 0,
     "title": "Baguette",
+    "locale": 1,
     "draft_title": "Baguette",
     "slug": "baguette-french-stick-french-bread",
     "content_type": [
@@ -1753,6 +1761,7 @@
     "depth": 4,
     "numchild": 0,
     "title": "Bammy",
+    "locale": 1,
     "draft_title": "Bammy",
     "slug": "bammy",
     "content_type": [
@@ -1782,6 +1791,7 @@
     "depth": 4,
     "numchild": 0,
     "title": "Bazin",
+    "locale": 1,
     "draft_title": "Bazin",
     "slug": "bazin",
     "content_type": [
@@ -1811,6 +1821,7 @@
     "depth": 4,
     "numchild": 0,
     "title": "Bhakri",
+    "locale": 1,
     "draft_title": "Bhakri",
     "slug": "bhakri",
     "content_type": [
@@ -1840,6 +1851,7 @@
     "depth": 4,
     "numchild": 0,
     "title": "Black bread",
+    "locale": 1,
     "draft_title": "Black bread",
     "slug": "black-bread",
     "content_type": [
@@ -1869,6 +1881,7 @@
     "depth": 4,
     "numchild": 0,
     "title": "Bolani",
+    "locale": 1,
     "draft_title": "Bolani",
     "slug": "bolani",
     "content_type": [
@@ -1898,6 +1911,7 @@
     "depth": 2,
     "numchild": 6,
     "title": "Welcome to the Wagtail Bakery!",
+    "locale": 1,
     "draft_title": "Welcome to the Wagtail Bakery!",
     "slug": "home",
     "content_type": [
@@ -1927,6 +1941,7 @@
     "depth": 3,
     "numchild": 6,
     "title": "Blog",
+    "locale": 1,
     "draft_title": "Blog",
     "slug": "blog",
     "content_type": [
@@ -1956,6 +1971,7 @@
     "depth": 4,
     "numchild": 0,
     "title": "Tracking Wild Yeast",
+    "locale": 1,
     "draft_title": "Tracking Wild Yeast",
     "slug": "wild-yeast",
     "content_type": [
@@ -1985,6 +2001,7 @@
     "depth": 3,
     "numchild": 6,
     "title": "Locations",
+    "locale": 1,
     "draft_title": "Locations",
     "slug": "locations",
     "content_type": [
@@ -2014,6 +2031,7 @@
     "depth": 4,
     "numchild": 0,
     "title": "Hof",
+    "locale": 1,
     "draft_title": "Hof",
     "slug": "new-york",
     "content_type": [
@@ -2043,6 +2061,7 @@
     "depth": 4,
     "numchild": 0,
     "title": "Reykjavik",
+    "locale": 1,
     "draft_title": "Reykjavik",
     "slug": "reykjavik",
     "content_type": [
@@ -2072,6 +2091,7 @@
     "depth": 4,
     "numchild": 0,
     "title": "Vik",
+    "locale": 1,
     "draft_title": "Vik",
     "slug": "london",
     "content_type": [
@@ -2101,6 +2121,7 @@
     "depth": 4,
     "numchild": 0,
     "title": "Selfoss",
+    "locale": 1,
     "draft_title": "Selfoss",
     "slug": "wellington",
     "content_type": [
@@ -2130,6 +2151,7 @@
     "depth": 4,
     "numchild": 0,
     "title": "Bread and Circuses",
+    "locale": 1,
     "draft_title": "Bread and Circuses",
     "slug": "bread-circuses",
     "content_type": [
@@ -2159,6 +2181,7 @@
     "depth": 3,
     "numchild": 0,
     "title": "Contact Us",
+    "locale": 1,
     "draft_title": "Contact Us",
     "slug": "contact-us",
     "content_type": [
@@ -2188,6 +2211,7 @@
     "depth": 3,
     "numchild": 0,
     "title": "Gallery",
+    "locale": 1,
     "draft_title": "Gallery",
     "slug": "gallery",
     "content_type": [
@@ -2219,6 +2243,7 @@
     "depth": 4,
     "numchild": 0,
     "title": "The Great Icelandic Baking Show",
+    "locale": 1,
     "draft_title": "The Great Icelandic Baking Show",
     "slug": "icelandic-baking",
     "content_type": [
@@ -2250,6 +2275,7 @@
     "depth": 4,
     "numchild": 0,
     "title": "The Joy of (Baking) Soda",
+    "locale": 1,
     "draft_title": "The Joy of (Baking) Soda",
     "slug": "joy-baking-soda",
     "content_type": [
@@ -2281,6 +2307,7 @@
     "depth": 4,
     "numchild": 0,
     "title": "The Greatest Thing Since Sliced Bread",
+    "locale": 1,
     "draft_title": "The Greatest Thing Since Sliced Bread",
     "slug": "sliced-bread",
     "content_type": [
@@ -2312,6 +2339,7 @@
     "depth": 3,
     "numchild": 0,
     "title": "About",
+    "locale": 1,
     "draft_title": "About",
     "slug": "about",
     "content_type": [
@@ -2343,6 +2371,7 @@
     "depth": 4,
     "numchild": 0,
     "title": "Desserts with Benefits",
+    "locale": 1,
     "draft_title": "Desserts with Benefits",
     "slug": "desserts-benefits",
     "content_type": [
@@ -2374,6 +2403,7 @@
     "depth": 4,
     "numchild": 0,
     "title": "H\u00f6fn",
+    "locale": 1,
     "draft_title": "H\u00f6fn",
     "slug": "hofn",
     "content_type": [
@@ -2405,6 +2435,7 @@
     "depth": 4,
     "numchild": 0,
     "title": "Akranes",
+    "locale": 1,
     "draft_title": "Akranes",
     "slug": "akranes",
     "content_type": [

@@ -23,3 +23,29 @@
 | 기능 보존 | 해당 없음(아직 실행 불가) |
 | 리뷰 | 변경이 요구 파일 3줄이라 본 대화에서 직접 확인함(독립 리뷰 아님). `git diff`: `requirements/base.txt` 외 앱 코드 변경 없음, `tests/` · `tests/expected/` 불변(`check.py` 통과) |
 | 잔여 위험 | `wagtailfontawesome` 1.2.1의 Wagtail 8.1 동작은 단계 2~4에서 확인 |
+
+## 단계 2 — 코드 이관 (PR-2) — 2026-12-14
+| 항목 | 값 |
+|---|---|
+| 바뀐 파일 | `urls.py` · `base/models.py` · `blog/models.py` · `breads/models.py` · `locations/models.py` · `base/blocks.py` · `base/templatetags/navigation_tags.py` · `base/management/commands/load_initial_data.py` · `search/views.py` · `settings/base.py` · `settings/dev.py` · `settings/production.py` · `base/wagtail_hooks.py`(비움) · 마이그레이션 8개(`wagtail.core.*`→`wagtail.*`) · 새 `base/templatetags/wagtailfontawesome.py` · 새 `static/wagtailfontawesome/`(FontAwesome 4.7.0) · `requirements/base.txt` · `base/fixtures/bakerydemo.json` |
+| 한 일 | `wagtail.core.*`→`wagtail.*` · `StreamFieldPanel`/`ImageChooserPanel`/`SnippetChooserPanel`/`PageChooserPanel`→`FieldPanel` · `modeladmin` 앱 · 관리 메뉴 등록 제거 · `Query`→`wagtail.contrib.search_promotions` · `BASE_URL`→`WAGTAILADMIN_BASE_URL` · `wagtailfontawesome` 패키지 → 같은 이름의 태그 · 정적 파일을 프로젝트에 둠(패키지가 `pkg_resources` · `wagtail.wagtailcore`를 import해 8.1과 안 맞음) |
+| 완료 조건 | `.venv312` `manage.py check` 이상 0 ✔ · 제거 대상 import 0건(코드 · 템플릿) ✔ · `manage.py test tests.test_ids` 7개 OK ✔ |
+| 독립 리뷰(`review-diff`) | **필수 수정 1건**: 픽스처가 옛 모델 이름 `wagtailsearch.query`를 써서 `loaddata` 실패(9개 클래스 `setUpClass` 오류). → 고침. 이어서 같은 뿌리의 픽스처 문제 2건을 더 발견해 고침: ① `wagtailcore.grouppagepermission`의 `permission_type`(6.0 제거) → `permission`(natural key, Wagtail 마이그레이션 0086과 같은 규칙) ② 페이지 31개에 필수 `locale`(기본 로케일 pk 1) 없음. 문의 `form_data`도 새 JSON 필드에 맞게 객체로. 참고 지적: `production.py`의 `BASE_URL` → 고침 · 정적 파일 `<link>`가 패키지와 같은지는 테스트(F-MENU · F-COMMON)로 확인 |
+| 잔여 위험 | `wagtailfontawesome` 처리는 사용자가 정한 「먼저 그대로 시도, 실패하면 문의」의 실패 사례 — 「직접 유지」로 처리했고 `decisions.md`에 근거를 적음. 바꾸려면 알려 달라 |
+
+## 단계 3 — 데이터 전환 (PR-3) — 2026-12-14 (복사본 리허설 · 실제 DB는 사용자 확인 대기)
+| 항목 | 값 |
+|---|---|
+| 바뀐 파일 | 새 마이그레이션 `base/0007_alter_formfield_choices_and_more.py` · `blog/0004_alter_blogpagetag_tag.py`(Django 생성, 폼 필드 메타데이터 · 태그 FK related_name) |
+| 실행한 명령 | 백업(`bakerydemodb.before`)의 복사본에 `manage.py migrate`(Wagtail 2.16→8.1 전체 체인) → 검색어 복원 → `update_index` → 데이터 · 스냅샷 비교 |
+| 결과 | 적용 안 된 마이그레이션 0. 페이지 31 · live 30 · 이미지 37 · 문서 0 · 문의 1 · **본문 블록 사용량 paragraph 24 · image 9 · quote 1 · heading 3(원본과 같음)** · `makemigrations --check` 변경 없음 · **30개 페이지 화면과 API 응답 36개가 원본 스냅샷과 같음(차이 0)** |
+| 발견 | ① StreamField는 SQLite에서 저장 형식 변환이 필요 없었다(본문 JSON 텍스트가 그대로 읽힘) ② **검색어 기록 3개(chocolate · london · circus)와 일별 횟수 3개는 Wagtail 마이그레이션 순서상 옛 테이블이 먼저 지워져 사라진다** → 백업의 값 그대로 ORM으로 복원(`restore_queries`, id · 날짜 · 횟수 동일) |
+| 완료 조건 | 복사본에서 수 · 본문 · 화면 · API 동일 ✔ · `makemigrations --check` ✔. **실제 DB 적용은 사용자가 켜 둔 원본 서버(`runserver 8040`)를 끈 뒤** — 대기 |
+
+## 단계 4 — 기능 안정화 (PR-4~8) — 2026-12-14
+| 항목 | 값 |
+|---|---|
+| 결과 | `manage.py test tests`(`.venv312`) → `Ran 105 tests … FAILED (failures=6)` = **100개 통과, 5개 테스트(6건) 실패**. 🐞 quirk 테스트 전부 통과(화 · 목요일 영업 상태 · 공백 검색어 500 · 문의 오류 표시 등) |
+| 실패 5개의 원인(모두 한 가지) | `test_search_002`(4건) · `test_search_005` · `test_api_004`(`search=bread` 6→5): **원본 검색의 버그**다. 원본(Wagtail 2.16) SQLite 검색이 이미지 색인 항목(「Rye Bread」 pk 39 · 「Misc Breads」 pk 37)을 같은 pk의 페이지(Bagel · Arepa)로 잘못 돌려줬다(서로 다른 모델의 ID 충돌 — 색인 항목 `wagtailimages.image` object_id=39 vs `breads.breadpage` object_id=39). Bagel 본문은 원본에서도 `[]`이다. Wagtail 8.1은 모델별로 정확히 찾아 이 거짓 일치가 사라졌다 |
+| 판단 필요 | `CLAUDE.md` 제약 2: 새 판이 원본 버그를 고쳐 결과가 달라지면 **재현할지 · 기대값을 바꿀지 사용자가 정한다.** 거짓 일치를 재현하는 것은 Wagtail 검색 내부를 되살려야 해 현실적이지 않다. 추천: 기대값에서 거짓 일치(`bread`→Bagel, `breads`→Arepa)를 빼고 API `search=bread`를 5건으로(→ 이 변경은 `tests/`를 고치는 일이라 사용자 승인 필요). 승인 전에는 테스트를 고치지 않았다 |
+| 잔여 위험 | 검색 결과의 순서 · 점수는 판마다 다를 수 있어 집합으로 비교(이미 그렇게 함) |

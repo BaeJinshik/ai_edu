@@ -1,5 +1,6 @@
 Django>=6.0,<6.1
 django-dotenv==1.4.1
 wagtail>=8.1,<8.2
-wagtailfontawesome>=1.2.1
 django-debug-toolbar>=8.0,<9
+# wagtailfontawesome은 Wagtail 8.1과 맞지 않아 뺐다: 같은 이름의 템플릿 태그와 정적 파일을 프로젝트 안에 둠
+# (bakerydemo/base/templatetags/wagtailfontawesome.py · bakerydemo/static/wagtailfontawesome/, notes/decisions.md)

@@ -4,7 +4,7 @@ DEBUG = True
 
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
-# BASE_URL required for notification emails
-BASE_URL = 'http://localhost:8000'
+# Wagtail 5.x에서 BASE_URL이 WAGTAILADMIN_BASE_URL로 바뀌었다(관리 화면 밖의 관리 URL · 알림 메일용)
+WAGTAILADMIN_BASE_URL = 'http://localhost:8000'
 
 ALLOWED_HOSTS = ['*']

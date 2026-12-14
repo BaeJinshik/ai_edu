@@ -1,72 +1,7 @@
-from wagtail.contrib.modeladmin.options import (
-    ModelAdmin, ModelAdminGroup, modeladmin_register)
+"""관리 화면(/admin/) 메뉴 등록은 비워 둔다.
 
-from bakerydemo.breads.models import Country, BreadIngredient, BreadType
-from bakerydemo.base.models import People, FooterText
-
-'''
-N.B. To see what icons are available for use in Wagtail menus and StreamField block types,
-enable the styleguide in settings:
-
-INSTALLED_APPS = (
-   ...
-   'wagtail.contrib.styleguide',
-   ...
-)
-
-or see https://thegrouchy.dev/general/2015/12/06/wagtail-streamfield-icons.html
-
-This demo project includes the full font-awesome set via CDN in base.html, so the entire
-font-awesome icon set is available to you. Options are at https://fontawesome.com/icons .
-'''
-
-
-class BreadIngredientAdmin(ModelAdmin):
-    # These stub classes allow us to put various models into the custom "Wagtail Bakery" menu item
-    # rather than under the default Snippets section.
-    model = BreadIngredient
-    search_fields = ('name', )
-
-
-class BreadTypeAdmin(ModelAdmin):
-    model = BreadType
-    search_fields = ('title', )
-
-
-class BreadCountryAdmin(ModelAdmin):
-    model = Country
-    search_fields = ('title', )
-
-
-class BreadModelAdminGroup(ModelAdminGroup):
-    menu_label = 'Bread Categories'
-    menu_icon = 'fa-suitcase'  # change as required
-    menu_order = 200  # will put in 3rd place (000 being 1st, 100 2nd)
-    items = (BreadIngredientAdmin, BreadTypeAdmin, BreadCountryAdmin)
-
-
-class PeopleModelAdmin(ModelAdmin):
-    model = People
-    menu_label = 'People'  # ditch this to use verbose_name_plural from model
-    menu_icon = 'fa-users'  # change as required
-    list_display = ('first_name', 'last_name', 'job_title', 'thumb_image')
-    list_filter = ('job_title', )
-    search_fields = ('first_name', 'last_name', 'job_title')
-
-
-class FooterTextAdmin(ModelAdmin):
-    model = FooterText
-    search_fields = ('body',)
-
-
-class BakeryModelAdminGroup(ModelAdminGroup):
-    menu_label = 'Bakery Misc'
-    menu_icon = 'fa-cutlery'  # change as required
-    menu_order = 300  # will put in 4th place (000 being 1st, 100 2nd)
-    items = (PeopleModelAdmin, FooterTextAdmin)
-
-
-# When using a ModelAdminGroup class to group several ModelAdmin classes together,
-# you only need to register the ModelAdminGroup class with Wagtail:
-modeladmin_register(BreadModelAdminGroup)
-modeladmin_register(BakeryModelAdminGroup)
+원본(Wagtail 2.16)은 `wagtail.contrib.modeladmin`으로 「Bread Categories」 · 「Bakery Misc」 메뉴 그룹을 등록했다.
+`wagtail.contrib.modeladmin`은 Wagtail 6.0에서 제거되어(외부 패키지 `wagtail-modeladmin`으로 분리) 이 등록을 지웠다.
+`/admin/`은 이 챌린지의 범위 밖이고 유저 화면 · API에는 영향이 없다(결정: notes/decisions.md, 추천안 ①).
+스니펫(People · FooterText · Country · BreadType · BreadIngredient)은 `@register_snippet`으로 관리 화면의 Snippets에서 계속 다룬다.
+"""
