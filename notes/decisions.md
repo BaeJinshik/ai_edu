@@ -6,4 +6,7 @@
 - 2026-12-14 · **Django는 6.0** · 요청서의 「Django 6」에 가깝고 Wagtail 8.1 · django-debug-toolbar 8.0.0 모두 지원한다 · `notes/REFERENCES.md` §1
 - 2026-12-14 · **MCP는 추천대로**: 지금은 설치하지 않는다. ☰ 메뉴 등 브라우저 동작 확인은 먼저 이 세션의 브라우저 도구(Claude in Chrome · 내장 브라우저)로 하고, 부족할 때만 Playwright MCP를 검토한다. Context7 · wagtail-mcp는 쓰지 않는다 · 공식 URL을 직접 읽으면 같은 근거를 얻고, wagtail-mcp는 v3 API 프로토타입이다 · `notes/REFERENCES.md` §3
 - 2026-12-14 · **웹 허용 목록을 settings에 둔다** · 매 참조마다 확인 창이 뜨지 않게. 허용 도메인은 `.claude/settings.json`의 `WebFetch(domain:…)` 참고
+- 2026-12-14 · **기대값 기록을 위해 `.claude/settings.json`의 deny `Edit(/tests/expected/**)`을 Claude가 잠시 빼는 것을 사용자가 명시적으로 허용** (「(b)」). 기록 · 전체 통과 확인 · 커밋 뒤 즉시 복구한다 · `harness/CONTRACT.md` 6절. 이전 시도는 사용자 허용 전이라 자동 승인 검사가 막았고, 복구 후 중단했다
+- 2026-12-14 · **커밋과 `baseline` 태그는 Claude가 한다**(사용자 지시). 태그 deny는 태그를 다는 동안만 잠시 빼고 곧바로 복구한다. push는 하지 않는다
+- 2026-12-14 · **ROADMAP §2 결정 3건을 추천안으로 진행**: ① `modeladmin` 관리 메뉴 등록 제거 ② jQuery 3 + Bootstrap 3.4.x 유지 ③ `wagtailfontawesome`은 먼저 그대로 시도(실패하면 문의). 단계 3의 실제 DB 마이그레이션은 복사본 시험이 통과한 뒤 별도 승인
 - 2026-12-14 · **참조 목록(§2)은 변경 없음** · 사용자가 확정 · `notes/REFERENCES.md` §2

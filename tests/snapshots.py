@@ -61,7 +61,7 @@ def snapshot_pages(client):
                 "status": response.status_code,
                 "title": page_title(soup),
                 "body_class": body_class(soup),
-                "menu": [(m["name"], m["href"], m["active"]) for m in menu_items(soup)],
+                "menu": [[m["name"], m["href"], m["active"]] for m in menu_items(soup)],  # JSON 왕복 뒤에도 같도록 리스트
                 "breadcrumb": breadcrumb(soup),
                 "main": main_text(soup),
             }
