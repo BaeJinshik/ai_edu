@@ -49,3 +49,13 @@
 | 실패 5개의 원인(모두 한 가지) | `test_search_002`(4건) · `test_search_005` · `test_api_004`(`search=bread` 6→5): **원본 검색의 버그**다. 원본(Wagtail 2.16) SQLite 검색이 이미지 색인 항목(「Rye Bread」 pk 39 · 「Misc Breads」 pk 37)을 같은 pk의 페이지(Bagel · Arepa)로 잘못 돌려줬다(서로 다른 모델의 ID 충돌 — 색인 항목 `wagtailimages.image` object_id=39 vs `breads.breadpage` object_id=39). Bagel 본문은 원본에서도 `[]`이다. Wagtail 8.1은 모델별로 정확히 찾아 이 거짓 일치가 사라졌다 |
 | 판단 필요 | `CLAUDE.md` 제약 2: 새 판이 원본 버그를 고쳐 결과가 달라지면 **재현할지 · 기대값을 바꿀지 사용자가 정한다.** 거짓 일치를 재현하는 것은 Wagtail 검색 내부를 되살려야 해 현실적이지 않다. 추천: 기대값에서 거짓 일치(`bread`→Bagel, `breads`→Arepa)를 빼고 API `search=bread`를 5건으로(→ 이 변경은 `tests/`를 고치는 일이라 사용자 승인 필요). 승인 전에는 테스트를 고치지 않았다 |
 | 잔여 위험 | 검색 결과의 순서 · 점수는 판마다 다를 수 있어 집합으로 비교(이미 그렇게 함) |
+
+## 단계 5 — 프런트 교체와 최종 검증 (PR-9) — 2026-12-14
+| 항목 | 값 |
+|---|---|
+| 바뀐 파일 | `static/js/`: jQuery 1.12.4 → 3.7.1(`rest_framework` 패키지에 든 공식 배포본, 헤더 `jQuery v3.7.1`), Bootstrap JS 3.3.7 → 3.4.1(npm `bootstrap@3.4.1` dist, jsDelivr, SHA256 `9EE2FCFF…B57AFE`), html5shiv · respond 삭제 · `templates/base.html:42-43` · `templates/includes/head.html`(IE8 조건부 주석 제거) |
+| 근거 | Bootstrap 3.4.1의 버전 검사 코드: jQuery 1.9.1 이상 4 미만 허용(3.3.7은 3 이상을 거부 — ROADMAP §1 제약이 사실로 확인됨). Bootstrap CSS 3.3.7은 그대로(화면 모양 불변) |
+| 실행한 명령과 결과 | 새 판 서버(`.venv312`, 복사본 DB, 8052)에서 화면 9개 · 정적 파일 200, 옛 jQuery 404, 홈 HTML의 스크립트가 새 파일 · IE8 shim 참조 없음. `manage.py test tests` → 105개 중 100개 통과(단계 4와 같음). `check.py target` → 통과 19 · 실패 1(테스트 줄) |
+| 완료 조건 | 판 ✔ · 테스트 100/105(실패 5개는 검색 ID 충돌 버그 수정 건 — 사용자 판단) · 데이터 복사본 ✔ · 커밋 ✔ · **☰ 메뉴 열림은 브라우저 확인 대기(서버 테스트로 검증 불가)** |
+| 보고서 | `notes/report.md` |
+| 잔여 위험 | ① 실제 DB 미적용(서버 종료 · 승인 필요) ② ☰ 메뉴 · 아이콘 브라우저 확인 ③ 5개 테스트 기대값 변경 승인 ④ `runserver 8040`(사용자 서버)이 파일 변경으로 자동 재시작되어 오류를 냈을 수 있음 |
