@@ -41,7 +41,8 @@
    - ✔ 폼 항목: Subject · Your Name · Your Email · Purpose(Comment / Question / Feedback) · Body — 모두 필수(*)
    - ✔ 전부 비워 보내면 → 폼이 다시 나오고 「This field is required.」
    - ✔ 모두 채워 보내면(Purpose=Question 등) → 감사 화면 「Thanks! We've received your message and will get back to you shortly.」
-   - ☐ 이메일 형식이 틀린 값을 보낼 때의 동작은 확인하지 못했다(필드 종류 불명)
+   - ✔ 이메일 형식이 틀린 값(`not-an-email`)을 보내면 거부되고 제출이 저장되지 않는다(폼이 다시 나옴. 오류 문구 자체는 확인 못함)
+   - ✔ 목록에 없는 Purpose 값을 보내도 거부된다
    - 메일은 개발 설정에서 콘솔로 출력되고 외부로 나가지 않는다(`settings/dev.py`)
 7. **외부 연동 API** (`/api/v2/…`)
    - ✔ `/api/v2/pages/` → `{"meta":{"total_count":30},"items":[…]}`, 항목은 `id` · `meta{type, detail_url, html_url, slug, first_published_at, locale}` · `title`
@@ -61,7 +62,7 @@
 - ✔ 슬래시 없는 주소는 슬래시 있는 주소로 영구 이동한다: `/about` · `/search` · `/blog/tags/baking` → 301
 - ✔ 태그가 없거나 없는 태그 주소: `/blog/tags/` · `/blog/tags/nosuchtag/` → 302 `/blog/` (없는 태그는 안내 메시지 「There are no blog posts tagged with "…"」, 메시지 표시는 ☐ 브라우저 확인)
 - ✔ 없는 주소 → 404 (개발 설정에서는 Django 디버그 404 화면. 정식 `404.html`은 `DEBUG=False`일 때)
-- ☐ 홈 본문: 히어로, 프로모, 추천 섹션 3개(자식 페이지 3/3/6개씩), 본문 블록 · 푸터(`FooterText`) · 경로 표시(breadcrumbs) · FontAwesome 아이콘
+- ☐ 홈 본문: 히어로, 프로모, 추천 섹션 3개(자식 페이지 4/3/6개씩 — `base/home_page.html:48,82,100`), 본문 블록 · 푸터(`FooterText`) · 경로 표시(breadcrumbs) · FontAwesome 아이콘
 - ☐ 본문 블록 5종: 제목(h2~h4) · 문단 · 이미지(캡션 · 출처) · 인용 · 영상 임베드
 
 ## C. 아직 확인하지 못한 것 (추측)
