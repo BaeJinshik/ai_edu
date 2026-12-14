@@ -50,6 +50,15 @@
 | 판단 필요 | `CLAUDE.md` 제약 2: 새 판이 원본 버그를 고쳐 결과가 달라지면 **재현할지 · 기대값을 바꿀지 사용자가 정한다.** 거짓 일치를 재현하는 것은 Wagtail 검색 내부를 되살려야 해 현실적이지 않다. 추천: 기대값에서 거짓 일치(`bread`→Bagel, `breads`→Arepa)를 빼고 API `search=bread`를 5건으로(→ 이 변경은 `tests/`를 고치는 일이라 사용자 승인 필요). 승인 전에는 테스트를 고치지 않았다 |
 | 잔여 위험 | 검색 결과의 순서 · 점수는 판마다 다를 수 있어 집합으로 비교(이미 그렇게 함) |
 
+## 단계 3 마무리 — 실제 DB 올리기 — 2026-12-14 (사용자 승인 「ㅇㅇ」)
+| 항목 | 값 |
+|---|---|
+| 사전 확인 | 원본 서버(8040) 프로세스 0 · `bakerydemodb`와 `bakerydemodb.before`의 SHA256 동일 |
+| 실행한 명령 | `.venv312 manage.py migrate`(확인 창 승인, 오류 없음) → `restore_search_queries.py`(3 queries · 3 daily hits 복원) → `update_index` → `verify_upgraded_db.py` → `manage.py check` · `makemigrations --check --dry-run` |
+| 결과 | 적용 안 된 마이그레이션 0 · 페이지 31(live 30) · 이미지 37 · 문서 0 · 문의 1 · 검색어 3 · 본문 블록 24/9/1/3 · **화면 30개 · API 36개 스냅샷 차이 0** · check 이상 없음 · makemigrations 변경 없음. 새 판 서버(실제 DB, 읽기 요청만)가 `/` · `/blog/` · 태그 · `/breads/` · `/locations/` · 상세 · `/contact-us/` · `/about/` · `/gallery/` · API · 사이트맵 · 정적 파일 모두 200, 홈 제목 · 메뉴 6개 · API `total_count` 30 |
+| 완료 조건 | 판 ✔ · 테스트 105/105 ✔ · API · 데이터 ✔(실제 DB) · 커밋 ✔ · 브라우저 확인 ☐(사용자) |
+| 롤백 | 필요 없었음. 막히면 `Copy-Item bakerydemodb.before bakerydemodb -Force`(백업은 원본 스키마) |
+
 ## 단계 5 — 프런트 교체와 최종 검증 (PR-9) — 2026-12-14
 | 항목 | 값 |
 |---|---|

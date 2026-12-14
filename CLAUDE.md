@@ -11,9 +11,9 @@
 | GPU | NVIDIA RTX 3060 Laptop (이 작업은 GPU를 쓰지 않는다) |
 | 키트 Python | `..\.tools\python\cpython-3.10.22-*` (원본), `cpython-3.12.16-*` (목표) — PATH에 없다 |
 | 원본 가상환경 | `.venv` (Python 3.10.22 · Wagtail 2.16.3 · Django 4.0.10) — **읽기 전용 기준** |
-| 목표 가상환경 | `.venv312` (아직 없음, 4부에서 만든다) |
-| DB | `bakerydemodb`(SQLite, git 무시). 백업 `..\bakerydemodb.before` |
-| 서버 | `.\.venv\Scripts\python.exe manage.py runserver 8040` → http://127.0.0.1:8040/ |
+| 목표 가상환경 | `.venv312` (Python 3.12.16 · Django 6.0.11 · Wagtail 8.1) — **현재 기본 환경** |
+| DB | `bakerydemodb`(SQLite, git 무시) — **2026-12-14에 Wagtail 8.1 스키마로 올림.** 올리기 전 백업 `bakerydemodb.before`(저장소 안, git 무시, 원본 스키마) |
+| 서버 | `.\.venv312\Scripts\python.exe manage.py runserver 8040` → http://127.0.0.1:8040/ (원본 `.venv`로는 이 코드와 올린 DB를 읽을 수 없다) |
 
 - 가상환경은 활성화하지 않고 경로로 부른다. 예: `.\.venv\Scripts\python.exe manage.py test`
 - 명령은 한 줄에 하나씩. `;` · `&&`로 잇거나 `cd`를 앞에 붙이지 않는다(셸은 이미 이 폴더에 있다).
@@ -136,11 +136,11 @@ bakerydemo/                  ← 저장소 맨 위 (앱 코드는 안쪽 bakeryd
 | 하는 일 | 명령 (PowerShell, 저장소 맨 위에서) |
 |---|---|
 | **하네스 점검 · 「됐다」 판정** | `py -3.12 harness\check.py` (목표 판까지는 `py -3.12 harness\check.py target`) — 끝줄 `실패 0`이어야 한다. 검증 기준은 `harness/CONTRACT.md` |
-| 서버 | `.\.venv\Scripts\python.exe manage.py runserver 8040` |
-| Django 점검 | `.\.venv\Scripts\python.exe manage.py check` |
-| 테스트 | `.\.venv\Scripts\python.exe manage.py test` |
-| 경고 포함 테스트 | `.\.venv\Scripts\python.exe -Wa manage.py test` |
-| 빠진 마이그레이션 | `.\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run` |
+| 서버 | `.\.venv312\Scripts\python.exe manage.py runserver 8040` |
+| Django 점검 | `.\.venv312\Scripts\python.exe manage.py check` |
+| 테스트 | `.\.venv312\Scripts\python.exe manage.py test tests` (기능 ID 선별: `--tag F-BLOG-003`) |
+| 경고 포함 테스트 | `.\.venv312\Scripts\python.exe -Wa manage.py test tests` |
+| 빠진 마이그레이션 | `.\.venv312\Scripts\python.exe manage.py makemigrations --check --dry-run` |
 | 원본 `.venv`의 판 목록 (pip 없음) | `py -3.12 ..\setup\kituv.py pip list -p .venv` |
 | 의존성 충돌 확인 | `py -3.12 ..\setup\kituv.py pip check -p .venv312` |
 | 새 가상환경 만들기 (묻고 실행) | `& (Get-ChildItem ..\.tools\python\cpython-3.12.16-*\python.exe).FullName -m venv .venv312` |
@@ -149,7 +149,7 @@ bakerydemo/                  ← 저장소 맨 위 (앱 코드는 안쪽 bakeryd
 | 셋업 점검 (`lab` 폴더에서) | `py check_setup.py --app modernize` |
 | DB 백업 / 복원 | `Copy-Item bakerydemodb ..\bakerydemodb.before` / `Copy-Item ..\bakerydemodb.before bakerydemodb -Force` |
 - 패키지 설치는 `setup\kituv.py`로만 한다. 키트 캐시와 `UV_EXCLUDE_NEWER=2026-12-05`(`setup\kit.json`)가 자동 적용되어 재현된다. 이 날짜 이후에 나온 판은 설치되지 않는다 — 목표 판이 안 깔리면 원인을 먼저 보고한다.
-- 올린 뒤에는 위 명령의 `.venv`를 `.venv312`로 바꾸고 이 표도 고친다.
+- 올린 뒤라 위 명령은 `.venv312` 기준으로 고쳤다. 원본 환경(`.venv`)은 기준 기록용이고, 이 브랜치의 코드는 새 Wagtail 전용이라 원본 환경으로는 돌지 않는다(원본 확인이 필요하면 `baseline` 커밋의 임시 작업 폴더에서).
 - 서버를 끈 뒤에 설치한다(Windows는 쓰는 파일이 잠긴다). git은 가상환경과 DB를 되돌리지 않는다.
 - 키트 밖(시스템 Python 설치, `claude update`, 전역 설정, PATH, 레지스트리)은 바꾸지 않는다. 필요하면 사용자가 직접 한다.
 
