@@ -85,4 +85,5 @@
    6. 막히면 `Copy-Item bakerydemodb.before bakerydemodb -Force`로 복원(백업은 `integrity_check ok`, 페이지 31 · 이미지 37 · 문의 1)
 3. **브라우저 확인**: 새 서버(`.\.venv312\Scripts\python.exe manage.py runserver 8040`)에서 ☰ 메뉴 열림 · 아이콘 · 화면 모양을 원본과 비교.
 4. **`wagtailfontawesome`**: 패키지가 Wagtail 8.1과 맞지 않아 같은 이름의 태그 · 정적 파일을 프로젝트에 두었다(「직접 유지」, `decisions.md`). 괜찮은지 확인.
-5. 참고: 사용자가 켜 둔 원본 서버는 제가 코드를 고치는 동안 자동 재시작되어 오류를 냈을 수 있다(옛 환경이 새 코드를 읽음). 실제 DB를 올리기 전에는 꺼 두는 것이 맞다.
+5. **운영 배포 파일은 이번 범위 밖이라 옛 판 그대로다**(독립 리뷰 지적): `runtime.txt`(python-3.10.2) · `Dockerfile`(Python 3.9) · `requirements/production.txt`(`dj-database-url==0.4.1` · `whitenoise<5.1` · `psycopg2<3` · `elasticsearch==5.5.3` 등). Python 3.9 · 3.10에서는 Django 6.0이 돌지 않으므로 **운영 배포까지 올렸다고 말할 수 없다**. 별도 작업으로 다룬다. 또한 `/admin/`의 「Bread Categories」 · 「Bakery Misc」 메뉴 그룹이 사라졌다(`wagtail-modeladmin` 패키지로 되살릴 수 있음). `SECRET_KEY`는 원본처럼 코드에 고정되어 있다(변경 없음).
+6. 참고: 사용자가 켜 둔 원본 서버는 제가 코드를 고치는 동안 자동 재시작되어 오류를 냈을 수 있다(옛 환경이 새 코드를 읽음). 실제 DB를 올리기 전에는 꺼 두는 것이 맞다.

@@ -26,7 +26,7 @@
 | Python | 3.10.22 | 3.12 |
 | Django | 4.0.10 | 6 |
 | Wagtail | 2.16.3 | 8.1 |
-| 화면 JS | jQuery 1.12.4 · bootstrap.js 3.3.7 · html5shiv · respond | 지원되는 판 |
+| 화면 JS | jQuery 1.12.4 · bootstrap.js 3.3.7 · html5shiv · respond → **jQuery 3.7.1 · bootstrap.js 3.4.1로 교체됨**(IE8용 제거, 단계 5) | 지원되는 판 |
 
 **문제** — ① 알려진 취약점 100건 이상(절반이 Pillow) ② 묶인 의존성(Wagtail 2.16이 Pillow<10을 묶고, Pillow 9.5는 Python 3.12용 설치 파일이 없다) ③ 지원 끝난 프런트(☰ 메뉴가 jQuery 1.12.4 · bootstrap.js에 기댄다) ④ 테스트 0개. 넷은 이어져 있어 하나씩 따로 올릴 수 없다.
 
