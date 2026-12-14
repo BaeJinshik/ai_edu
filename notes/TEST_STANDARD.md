@@ -25,6 +25,8 @@ tests/
 ├── helpers.py       # 공통 검증 로직: HTML 파서 · 정규화 · 단언 도우미
 ├── cases/           # Parameterized 데이터(케이스 표) — 입력 · 기대 · 테스트 ID
 ├── expected/        # 원본이 낸 출력(JSON). 베이스라인 때 한 번 기록, 이후 불변
+├── snapshots.py     # 화면 · API 스냅샷: 기록(capture)과 비교가 같은 함수를 쓴다
+├── mapping.py       # `@covers`를 ast로 읽는 매핑 도구(순수 파이썬) — test_ids · 매핑 생성이 사용
 ├── capture_expected.py   # 원본(.venv)에서 expected/ 를 만드는 스크립트(베이스라인 때 한 번만 실행)
 ├── test_menu.py · test_blog.py · test_bread.py · test_location.py · test_search.py
 ├── test_contact.py · test_api.py · test_data.py · test_common.py

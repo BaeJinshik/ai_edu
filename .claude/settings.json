@@ -4,6 +4,7 @@
     "defaultMode": "default",
     "allow": [
       "Edit(/notes/**)",
+      "Edit(/tests/**)",
       "WebFetch(domain:docs.wagtail.org)",
       "WebFetch(domain:docs.djangoproject.com)",
       "WebFetch(domain:docs.python.org)",

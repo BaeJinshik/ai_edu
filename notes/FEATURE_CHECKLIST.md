@@ -89,7 +89,7 @@
 **(A)**
 | ID | 기능 | 목적 | 사전 조건 | 입력 · 행동 | 기대 결과 | 상태 |
 |---|---|---|---|---|---|---|
-| F-BREAD-001 | 빵 목록 | 빵을 둘러본다 | 빵 인덱스 + live 빵 | `/breads/` | `first_published_at` 내림차순(`breads/models.py:182-184`). S0는 11개 모두 같은 날(2019-02-10)이라 관찰된 순서: Bolani · Black bread · Bhakri · Bazin · Bammy · Baguette · Bagel · Arepa · Appam · Anpan · Anadama | ✔ |
+| F-BREAD-001 | 빵 목록 | 빵을 둘러본다 | 빵 인덱스 + live 빵 | `/breads/` | `first_published_at` 내림차순(`breads/models.py:182-184`). S0의 11개는 모두 같은 날(2019-02-10)이지만 시각이 밀리초 단위로 달라 순서가 확정적이다(동률은 합성 데이터에서만 생김). 관찰된 순서: Bolani · Black bread · Bhakri · Bazin · Bammy · Baguette · Bagel · Arepa · Appam · Anpan · Anadama | ✔ |
 | F-BREAD-002 | 목록 항목 내용 | 원산지 · 종류 | 빵에 `origin` · `bread_type` | `/breads/` | 항목마다 이미지 · 이름 · 「Origin …」 · 「Type …」. 값이 없으면 그 줄이 빠짐. 원산지에 줄바꿈이 있으면 한 줄로 이어 보임(Bhakri → 「India Pakistan」) | ✔ |
 | F-BREAD-003 | 쪽 나누기 | 12개씩 | 빵 N개 | `/breads/?page=…` | 한 쪽 12개. 숫자가 아니면 1쪽, 범위를 넘으면 마지막 쪽(`breads/models.py:195-204`). 현재 11개라 1쪽 | ✔ |
 | F-BREAD-004 | 빵 상세 | 빵 정보 | live 빵 | `/breads/<slug>/` | 제목 · 소개 · 본문 · 이미지 · Origin · Type · Ingredients 목록(재료가 있을 때만) | ✔ 일부(재료 목록 ◇) |
@@ -98,7 +98,7 @@
 | ID | 데이터 | 케이스 | 선정 근거 |
 |---|---|---|---|
 | 001 | S0 빵 11개(전부 `ingredients` 비어 있음) | 정상: S0 → 위 순서 / 경계: `first_published_at`이 같은 빵 → 동률 순서 미정 🐞 ❓ / 정상: 시각이 다른 빵 → 최신 먼저 | S0는 동률이라 정렬 검증이 안 됨 → 시각이 다른 새 데이터 필요 |
-| 002 | 빵 + Country(25) + BreadType(18) | 정상: Bolani → Afghanistan / Flatbread / 누락: 원산지 없음 → Origin 줄 없음 / 누락: 종류 없음 / 정상: Bhakri · Appam · Bagel처럼 원산지 이름에 줄바꿈 → 한 줄 표시 | S0에 줄바꿈 사례 3개(Bhakri · Appam · Bagel) |
+| 002 | 빵 + Country(25) + BreadType(18) | 정상: Bolani → Afghanistan / Flatbread / 누락: 원산지 없음 → Origin 줄 없음 / 누락: 종류 없음 / 정상: Bhakri · Appam처럼 원산지 이름에 줄바꿈 → 한 줄 표시(「India Pakistan」 · 「India (Kerala) Sri Lanka」). Bagel은 줄바꿈이 아니라 실제 `/`(「Polish/Ashkenazi Jewish」) | S0에 줄바꿈 사례 2개(Bhakri · Appam) |
 | 003 | 빵 11 · 12 · 13개를 만들 수 있는 Factory | 직전: 11개 → 1쪽 / 경계: 12개 → 1쪽 / 직후: 13개 → 2쪽, 2쪽에 1개 / 비정상: `?page=abc` → 1쪽 / 비정상: `?page=99` → 마지막 쪽 / 🐞: 쪽 번호 링크가 `?page=&page=N` 꼴, 단추는 쪽 수가 아니라 항목 수가 1을 넘으면 나옴(`includes/pagination.html`, `breads_index_page.html:41`) | 한도 12의 양쪽 + 잘못된 쪽 값 |
 | 004 | 재료가 있는 빵(S0 없음 → 새 데이터) | 정상: 재료 2개 → 「Ingredients」 + 2줄 / 누락: 재료 0개 → 항목 없음(S0 Anadama) | S0에 재료 사례가 없음 |
 
@@ -197,7 +197,7 @@
 | F-COMMON-001 | 홈 히어로 · 프로모 | 첫인상 | 홈 페이지 | `/` | 제목 「Welcome to the Wagtail Bakery!」, 히어로 문구, 버튼 「Learn more about Wagtail」 → About, 프로모(제목 「Our most excellent bread」 + 문단). 링크 대상이 없으면 버튼 문구만 | ✔ |
 | F-COMMON-002 | 홈 추천 섹션 | 대표 콘텐츠 | 추천 섹션 3개 | `/` | 섹션 1 「Breads」: 자식 처음 **4개**, 섹션 2 「Locations」: **3개**(소개 15단어), 섹션 3 「Blog」: **6개** (`home_page.html:48,82,100`). 자식은 live만 | ✔ |
 | F-COMMON-003 | 홈 본문 | 추가 문단 | 본문 있음 | `/` | 본문이 있으면 문단 렌더링, 없으면 영역 자체가 없음 | ◇ |
-| F-COMMON-004 | About | 소개 | 표준 페이지 | `/about/` | 제목 「About」 + 소개 「Things to know about this demo site」 + 본문 | ✔ |
+| F-COMMON-004 | About | 소개 | 표준 페이지 | `/about/` | 제목 「About」 + 본문(「Welcome to the Wagtail Demo Site! …」). **소개(introduction) 칸은 화면에 나오지 않는다**(표준 페이지 템플릿이 그리지 않음) | ✔ |
 | F-COMMON-005 | 갤러리 | 이미지 모음 | 컬렉션 선택 | `/gallery/` | 선택된 컬렉션(「Bakeries」)의 이미지 11개와 캡션(제목). 컬렉션이 없으면 비어 있음 | ✔ 개수 |
 | F-COMMON-006 | 푸터 | 저작권 · 링크 | FooterText | 아무 화면 | 소셜 링크 3개(GitHub · Twitter · wagtail.org) + FooterText 내용(「Copyright The Wagtail Bakery, 2019…」). FooterText가 없으면 빈 문구 | ✔ 문구 / ☐ 아이콘 |
 | F-COMMON-007 | 본문 블록 5종 | 본문 표현 | StreamField | 본문이 있는 화면 | 제목: 크기(h2~h4)에 맞는 태그, 크기 비어 있으면 **아무것도 안 나옴**(🐞 `heading_block.html`). 문단 · 이미지(figure + 「캡션 - 출처」) · 인용(`blockquote`: 본문 + 출처) · 영상 임베드 | ✔ 일부 |
