@@ -1,6 +1,6 @@
 # FEATURE_CHECKLIST — 기능 중심 체크리스트 (테스트로 확장할 기준)
 
-**결론:** 유저 화면과 외부 연동 API에서 **기능 60개**(9개 도메인)를 식별했다. 기능마다 ID · 입력 · 기대 결과 · 데이터 구조 · 경계값을 정했다. 기대값은 원본(태그 `legacy-start` + `.venv`)이 실제로 낸 출력이다. 원본의 이상한 동작 **17건**은 🐞로 표시해 그대로 지킨다. 아직 확인하지 못한 **14건**은 ❓로 표시했고, 확인 방법을 적었다. 이 단계에서는 테스트 데이터 · 테스트 코드 · 소스를 만들거나 바꾸지 않았다.
+**결론:** 유저 화면과 외부 연동 API에서 **기능 60개**(9개 도메인)를 식별했다. 기능마다 ID · 입력 · 기대 결과 · 데이터 구조 · 경계값을 정했다. 기대값은 원본(태그 `legacy-start` + `.venv`)이 실제로 낸 출력이다. 원본의 이상한 동작 **21건**은 🐞로 표시해 그대로 지킨다. 처음 ❓였던 14건 중 11건은 원본 서버 · DB 복사본으로 확인해 ✔로 바꿨고(§5), **아직 확인하지 못한 것은 3건**이다(브라우저 확인 · 새 데이터 필요). 이 단계에서는 테스트 데이터 · 테스트 코드 · 소스를 만들거나 바꾸지 않았다.
 
 - 출발점: `notes/keep.md`(화면 확인) · `notes/gap.md` · `notes/problems.md`. 규칙: `CLAUDE.md` §5(ID) · §6(테스트 표준) · §7(매핑).
 - 상태 표기: **✔** 원본 서버 응답 · 실제 DB로 확인 / **◇** 코드로만 확인(응답으로 못 봄) / **☐** 브라우저에서 사람이 확인 / **🐞** 원본의 이상한 동작(지킨다) / **❓** 확인 못함(추측 + 확인 방법)
@@ -24,7 +24,7 @@
 | `/api/v2/…` | 외부 시스템 | API | F-API-001~008 |
 | DB 데이터 · 사이트 설정 | 시스템 | DATA | F-DATA-001~006 |
 
-**범위 밖으로 둔 것(이유):** `/admin/` · `/django-admin/`(범위 밖) · Wagtail 사용자바(로그인한 편집자만) · `/documents/`(문서 0개) · `/__debug__/`(개발 전용) · 다국어 로케일 de/ar(데이터가 en뿐, `WAGTAIL_I18N_ENABLED=True`이지만 URL에 로케일 접두사가 없음 ❓) · `templates/tags/sidebar_menu.html`(어느 템플릿도 쓰지 않는 죽은 템플릿).
+**범위 밖으로 둔 것(이유):** `/admin/` · `/django-admin/`(범위 밖) · Wagtail 사용자바(로그인한 편집자만) · `/documents/`(문서 0개) · `/__debug__/`(개발 전용) · 다국어 로케일 de/ar(데이터가 en뿐이고 `/de/` · `/ar/` · `/en/` · `/de/breads/`는 404 ✔) · `templates/tags/sidebar_menu.html`(어느 템플릿도 쓰지 않는 죽은 템플릿).
 
 ## 2. 공통 데이터 구축 흐름
 
@@ -49,11 +49,11 @@
 |---|---|---|---|---|---|---|
 | F-MENU-001 | 위 메뉴 구성 | 모든 주요 화면으로 간다 | 홈의 자식 중 live · `show_in_menus` | 아무 화면을 연다 | 항목이 페이지 트리 순서로: Breads · Locations · Blog · Gallery · Contact Us · About. 비공개 · 메뉴 제외 페이지는 없음(`navigation_tags.py:43`) | ✔ |
 | F-MENU-002 | 메뉴 링크 | 항목을 눌러 이동 | 위와 같음 | 항목을 누른다 | `/breads/` · `/locations/` · `/blog/` · `/gallery/` · `/contact-us/` · `/about/`가 200 | ✔ |
-| F-MENU-003 | 현재 항목 강조 | 지금 위치 표시 | 현재 페이지 있음 | 하위 화면을 연다 | `url_path`가 항목의 `url_path`로 시작하면 그 항목에 `active`. 홈에서는 없음 | ◇ |
-| F-MENU-004 | 하위 메뉴 | 하위 페이지 안내 | 메뉴 항목에 live · in_menu 자식 | 화면을 연다 | 해당 항목에 `has-submenu` + 드롭다운 목록. 자식이 없으면 일반 링크 | ◇ (S0에는 해당 없음) |
+| F-MENU-003 | 현재 항목 강조 | 지금 위치 표시 | 현재 페이지 있음 | 하위 화면을 연다 | `url_path`가 항목의 `url_path`로 시작하면 그 항목에 `active`. 홈에서는 없음. `/breads/anadama-bread/` → breads, `/about/` → about, `/locations/akranes/` → locations가 active. **🐞 태그 필터 화면에서는 강조가 빠짐** | ✔ |
+| F-MENU-004 | 하위 메뉴 | 하위 페이지 안내 | 메뉴 항목에 live · in_menu 자식 | 화면을 연다 | 해당 항목에 `has-submenu` + 드롭다운 목록. 자식이 없으면 일반 링크 | ✔ (DB 복사본에서 빵 Anadama의 `show_in_menus`를 켜 확인: `<li class="presentation breads has-submenu">` + 드롭다운 자식 링크 1개) |
 | F-MENU-005 | ☰ 열림 · 닫힘 | 좁은 화면에서 메뉴 | 창 폭 좁음 | ☰ 누름 | 메뉴가 열리고 다시 누르면 닫힘. 드롭다운 열림 | ☐ (jQuery 1.12.4 · bootstrap.js, `header.html:8,23`) |
 | F-MENU-006 | 로고 링크 | 홈으로 | — | 「The Wagtail Bakery」 누름 | `/`로 이동(`header.html:7`) | ◇ |
-| F-MENU-007 | 경로 표시(breadcrumbs) | 위치 안내 | 페이지 `depth` | 홈 · 하위 화면을 연다 | 홈(`depth<=2`)에서는 없음. 그 밖에는 홈 아이콘 링크 + 조상 링크 + 현재(active) | ◇ |
+| F-MENU-007 | 경로 표시(breadcrumbs) | 위치 안내 | 페이지 `depth` | 홈 · 하위 화면을 연다 | 홈(`depth<=2`)에서는 없음. 그 밖에는 홈 아이콘 링크 + 조상 링크 + 현재(active). `/breads/anadama-bread/` → 「Home Breads Anadama」, `/about/` → 「Home About」, `/locations/akranes/` → 「Home Locations Akranes」, 홈 · 태그 필터 화면(🐞)은 없음 | ✔ |
 
 **(B)**
 | ID | 데이터(종류 · 구조 · 제약) | 케이스: 입력 → 기대 | 선정 근거 |
@@ -71,7 +71,7 @@
 | F-BLOG-001 | 글 목록 | 최신 글부터 본다 | 블로그 인덱스 + live 글 | `/blog/` | 글이 `date_published` 내림차순. 항목마다 이미지 · 제목 · 소개(15단어까지) · 「게시일 by 작성자, …」 (`blog/models.py:172-174`) | ✔ |
 | F-BLOG-002 | 태그 단추 | 태그로 거른다 | 글에 태그 | `/blog/` | live 글에 붙은 태그의 정렬된 중복 제거 목록(글이 없는 태그는 안 나옴). 각 단추의 링크 `/blog/tags/<slug>` (`get_child_tags`) | ✔ |
 | F-BLOG-003 | 태그 필터 | 한 태그의 글만 본다 | 태그에 글 | `/blog/tags/<slug>/` | 「Viewing all blog posts by <태그>」 + 그 태그의 글만 | ✔ |
-| F-BLOG-004 | 없는 태그 · 빈 태그 처리 | 길을 잃지 않게 | — | `/blog/tags/`, `/blog/tags/없는태그/`, 글 없는 태그 | 없는 태그(또는 slug 없음) → 302 `/blog/`. 없는 태그는 안내 메시지 「There are no blog posts tagged with "…"」. 글 없는 태그는 필터 화면 + 「Oh, snap…」 문구 | ✔ 302 / ◇ 나머지 |
+| F-BLOG-004 | 없는 태그 · 빈 태그 처리 | 길을 잃지 않게 | — | `/blog/tags/`, `/blog/tags/없는태그/`, 글 없는 태그 | 없는 태그(또는 slug 없음) → 302 `/blog/`. 없는 태그는 안내 메시지 「There are no blog posts tagged with "…"」. 글 없는 태그는 필터 화면 + 「Oh, snap…」 문구 | ✔ (`/blog/tags/bike/` → 200 + 「Viewing all blog posts by bike」 + 「Oh, snap…」. 안내 메시지는 이동 직후 `/blog/`에 한 번만 보이고 다음 요청에서는 사라짐) |
 | F-BLOG-005 | 슬래시 없는 태그 주소 | 링크 호환 | — | `/blog/tags/baking` | 301 → `/blog/tags/baking/` | ✔ |
 | F-BLOG-006 | 글 상세 | 글을 읽는다 | live 글 | `/blog/<slug>/` | 제목 · 소개 · 작성자(이름 · 사진) · 게시일 · 본문 블록 · 「Tagged with:」 태그 버튼(링크 `/blog/tags/<slug>`) | ✔ 일부 |
 | F-BLOG-007 | 글 없는 인덱스 문구 | 빈 상태 안내 | 글 0개 | `/blog/` | 「Oh, snap. Looks like we were too busy baking to write any blog posts. Sorry.」 | ◇ |
@@ -127,32 +127,32 @@
 | F-SEARCH-001 | 머리의 검색 폼 | 어디서나 검색 | — | 입력창에 입력 후 제출 | `GET /search?q=<값>` → 301 `/search/?q=…` | ✔ |
 | F-SEARCH-002 | 검색 결과 | 글 · 빵 · 매장 찾기 | live 페이지 | `/search/?q=bread` 등 | 블로그 · 빵 · 매장만 대상(About · 홈 등 제외, `search/views.py:26-36`). S0: `bread` 6건, `yeast` 1건, `Reykjavik` 1건 | ✔ |
 | F-SEARCH-003 | 결과 항목 표시 | 종류 구분 | 결과 있음 | 결과를 본다 | 줄마다 「Blog post:」 / 「Location:」 / 「Bread」(🐞 콜론 없음) + 제목 링크 + 검색 설명(있을 때) | ✔ |
-| F-SEARCH-004 | 안내 문구 | 빈 상태 | — | 결과 없음 · 검색어 없음 | `zzzzzz` → 「No results found」, `q` 비움 · 없음 → 「You didn’t search for anything!」 | ✔ |
+| F-SEARCH-004 | 안내 문구 | 빈 상태 | — | 결과 없음 · 검색어 없음 | `zzzzzz` → 「No results found」, `q` 비움 · 없음 → 「You didn’t search for anything!」. **🐞 공백만 있는 검색어(`?q=%20` · 탭 · `+`)는 500 오류**(`search/views.py:27`, Wagtail SQLite 검색 백엔드 안에서 발생) | ✔ |
 | F-SEARCH-005 | 쪽 나누기 | 10개씩 | 결과 N건 | `&page=…` | 한 쪽 10건. 숫자가 아니면 1쪽, 범위를 넘으면 마지막 쪽 | ✔ 범위 / ❓ 10건 경계 |
-| F-SEARCH-006 | 검색어 기록 | 검색 통계 | 비어 있지 않은 검색어 | 검색한다 | 검색어(소문자 정규화)가 기록되고 횟수가 늘어남(`Query.get(q).add_hit()`) | ✔ (copy에서 확인: 3개 → 7개) |
+| F-SEARCH-006 | 검색어 기록 | 검색 통계 | 비어 있지 않은 검색어 | 검색한다 | 검색어(앞뒤 공백 제거 · 소문자 정규화)가 한 행으로 기록되고 **오늘 날짜의 횟수가 요청마다 늘어남**(쪽 이동 요청 포함, `Query.get(q).add_hit()`) | ✔ (DB 복사본: `bread` · `BREAD` · ` bread ` → 한 행, `bread` 오늘 5회) |
 
 **(B)**
 | ID | 데이터 | 케이스 | 선정 근거 |
 |---|---|---|---|
-| 002 | S0 | 정상: `yeast` → Blog post: Tracking Wild Yeast 1건 / 정상: `Reykjavik` → Location: Reykjavik 1건 / 정상: `bread` → 6건(빵 2 · 블로그 글 3+ 확인, 6번째 ❓) / 누락: 대소문자(`YEAST`) ❓ / 상태: live가 아닌 페이지는 결과에서 빠짐 ❓ / 🐞 결과 **순서**는 판 · 백엔드마다 다를 수 있어 **집합 + 개수**로 비교 | 일치 필드가 제목 · 본문 · 주소 |
-| 004 | — | 정상: `zzzzzz` → No results / 누락: `?q=`(빈) → You didn’t search / 누락: `q` 파라미터 없음 → 같은 문구 ❓ / 경계: 공백만 `?q=%20` ❓ | 분기 3개 |
+| 002 | S0 | 정상: `yeast` → Blog post: Tracking Wild Yeast 1건 / 정상: `Reykjavik` → Location: Reykjavik 1건 / 정상: `bread` → 6건 = 빵 Bagel · Black bread + 글 Bread and Circuses · The Great Icelandic Baking Show · The Joy of (Baking) Soda · The Greatest Thing Since Sliced Bread / 정상: 대소문자 무시(`BREAD` · `YEAST` 같은 결과 ✔) / 정상: 앞뒤 공백(` bread `) 무시 ✔ / 경계: 부분 일치 없음(`bre` → 0건 ✔, `breads` → 4건: Arepa · Bread and Circuses · The Joy of (Baking) Soda · The Greatest Thing Since Sliced Bread ✔) / 정상: `Iceland` → 매장 6곳 + 글 1건(7건 ✔) / 정상: `Anadama` → Bread Anadama 1건 ✔ / 상태: live가 아닌 글을 비공개로 바꾸면 `yeast` → 0건 ✔ / 비정상: 공백만 → 500 🐞 / 🐞 결과 **순서**는 판 · 백엔드마다 다를 수 있어 **집합 + 개수**로 비교 | 일치 필드가 제목 · 본문 · 주소 |
+| 004 | — | 정상: `zzzzzz` → No results / 누락: `?q=`(빈) → You didn’t search / 누락: `q` 파라미터 없음 → 같은 문구 ✔ / 경계: 공백만 `?q=%20` → **500** 🐞 ✔(탭 · `+` · 공백 2개도 같음) | 분기 3개 + 공백 경계 |
 | 005 | 결과가 9 · 10 · 11건이 되는 데이터(새 데이터) | 직전: 9건 → 1쪽 / 경계: 10건 → 1쪽 / 직후: 11건 → 2쪽 / 비정상: `page=abc` → 1쪽 / `page=99` → 마지막 쪽(✔ S0 `bread&page=99` → 200) | 한도 10 |
-| 006 | S0 검색어 3개(chocolate · london · circus) | 정상: 새 검색 `bread` → 기록 +1 / 정상: 같은 검색 반복 → 새 행이 아니라 횟수 증가 ❓ / 누락: 빈 검색어 → 기록 안 함 / 비정상: 대소문자 다른 같은 검색어 ❓ | DB를 쓰는 기능이라 테스트 DB 필수 |
+| 006 | S0 검색어 3개(chocolate · london · circus) | 정상: 새 검색 `bread` → 검색어 행 +1(S0 3개 → 4개) / 정상: 같은 검색 반복 → 새 행이 아니라 오늘의 횟수만 증가 ✔ / 누락: 빈 검색어 → 기록 안 함 / 정상: 대소문자 · 앞뒤 공백이 다른 같은 검색어 → 같은 행 ✔ / 비정상: 공백만 → 500이라 기록 없음 ✔ | DB를 쓰는 기능이라 테스트 DB 필수 |
 
 ### CONTACT — 문의
 **(A)**
 | ID | 기능 | 목적 | 사전 조건 | 입력 · 행동 | 기대 결과 | 상태 |
 |---|---|---|---|---|---|---|
 | F-CONTACT-001 | 폼 표시 | 문의 작성 | FormPage + 필드 5개 | `/contact-us/` | 필드: Subject · Your Name · Your Email(기본값 you@example.com) · Purpose(Comment · Question · Feedback) · Body. 모두 필수(*) | ✔ |
-| F-CONTACT-002 | 필수 항목 검증 | 빈 값 막기 | — | 항목을 비우고 제출 | 폼이 다시 나오고 「This field is required.」, 저장 안 됨 | ✔ |
-| F-CONTACT-003 | 형식 · 선택값 검증 | 잘못된 값 막기 | — | 잘못된 이메일 · 목록에 없는 Purpose | 폼이 다시 나오고 저장 안 됨(오류 문구는 ❓) | ✔ 저장 안 됨 |
-| F-CONTACT-004 | 정상 제출 | 문의를 보낸다 | 모두 채움 | 제출 | 감사 화면 「Thanks! We've received your message and will get back to you shortly.」 + 제출 1건 저장 + 메일 1통(받는 사람 us@example.com, 보내는 사람 you@example.com, 제목 「Contact message from Wagtail Demo site」) | ✔ 화면 · 저장 / ◇ 메일 |
-| F-CONTACT-005 | CSRF | 위조 요청 차단 | — | 토큰 없이 POST | 403 | ❓ |
+| F-CONTACT-002 | 필수 항목 검증 | 빈 값 막기 | — | 항목을 비우고 제출 | 폼이 다시 나오고 저장 안 됨. **🐞 오류 문구(「This field is required.」)는 Subject를 비웠을 때만 화면에 나온다** — 템플릿이 `form.subject.errors`만 그린다(`form_page.html:29-35`). 나머지 4개 항목을 비우면 문구 없이 폼만 다시 나옴 | ✔ |
+| F-CONTACT-003 | 형식 · 선택값 검증 | 잘못된 값 막기 | — | 잘못된 이메일 · 목록에 없는 Purpose | 폼이 다시 나오고 저장 안 됨. 오류 문구는 화면에 나오지 않음(위 🐞) | ✔ |
+| F-CONTACT-004 | 정상 제출 | 문의를 보낸다 | 모두 채움 | 제출 | 감사 화면 「Thanks! We've received your message and will get back to you shortly.」 + 제출 1건 저장 + 메일 1통(받는 사람 us@example.com, 보내는 사람 you@example.com, 제목 「Contact message from Wagtail Demo site」, 본문 「Subject: … Your Name: … Your Email: … Purpose: … Body: …」 5줄) | ✔ |
+| F-CONTACT-005 | CSRF | 위조 요청 차단 | — | 토큰 없이 POST | 403(「CSRF verification failed」) | ✔ |
 
 **(B)**
 | ID | 데이터 | 케이스 | 선정 근거 |
 |---|---|---|---|
-| 002 | 필드 5개 모두 필수 | Parameterized(5행): 한 항목만 비움 → 그 항목에 오류 / 누락: 5개 모두 비움 ✔ | 항목마다 같은 흐름 |
+| 002 | 필드 5개 모두 필수 | Parameterized(5행): 한 항목만 비움 → 200 + 폼 다시 나옴 + 제출 수 그대로 / **Subject만 오류 문구(「This field is required.」)가 보이고 나머지 4항목은 문구 없음 🐞** ✔ / 누락: 5개 모두 비움 → 폼 다시 나옴 ✔ | 항목마다 같은 흐름이고 오류 표시 여부가 항목마다 다름 |
 | 003 | 이메일 · 드롭다운 필드 | 비정상: `not-an-email` → 거부(✔ 저장 0 증가) / 비정상: Purpose=`Verification` → 거부(✔) / 정상: Purpose = Comment · Question · Feedback 3행 | 형식 검증 2종 |
 | 004 | S0 제출 1건(2019-02-15 Scot Hacker, Feedback) | 정상: 5값 → 감사 화면 + 제출 2건 + 메일 1통 / 경계: 이메일 기본값을 그대로 둔 채 제출 → 허용 | 저장은 JSON(`form_data`)이라 키 5개 확인 |
 
@@ -161,10 +161,10 @@
 | ID | 기능 | 목적 | 사전 조건 | 입력 · 행동 | 기대 결과 | 상태 |
 |---|---|---|---|---|---|---|
 | F-API-001 | 페이지 목록 | 페이지를 JSON으로 읽는다 | live 페이지 | `GET /api/v2/pages/` | `{"meta":{"total_count":30},"items":[…]}`, 항목은 `id` · `meta{type, detail_url, html_url, slug, first_published_at, locale}` · `title`. 기본 20개 | ✔ |
-| F-API-002 | 페이징 | 나눠 읽기 | — | `?limit=` · `?offset=` | `limit=20&offset=20` → 나머지 10개. `limit=21` 이상 → 400 `{"message":"limit cannot be higher than 20"}` | ✔ |
+| F-API-002 | 페이징 | 나눠 읽기 | — | `?limit=` · `?offset=` | `limit=20&offset=20` → 나머지 10개. `limit=21` 이상 → 400 `{"message":"limit cannot be higher than 20"}`. `limit=0` → 200 + 빈 목록, `limit=-1` · `limit=abc` → 400 `{"message":"limit must be a positive integer"}`, `offset=abc` → 400 `{"message":"offset must be a positive integer"}`, `offset=30` 이상 → 200 + 빈 목록(`total_count` 30 유지) | ✔ |
 | F-API-003 | 페이지 상세 | 한 페이지 | id | `/api/v2/pages/34/` | 키 `id, meta, title`; meta 키 `type, detail_url, html_url, slug, show_in_menus, seo_title, search_description, first_published_at, alias_of, parent, locale` | ✔ |
-| F-API-004 | 조회 조건 | 거르기 · 정렬 | — | `?slug=` · `?search=` · `?order=` · `?type=` | `slug=anpan` → 1건(id 35), `search=bread` → 6건, `order=title&limit=3` → 첫 항목 About. 정의되지 않은 필드(`fields=origin`) → 400 `{"message":"unknown fields: origin"}` | ✔ (type 단독 ❓) |
-| F-API-005 | 오류 응답 | 없는 리소스 | — | `/api/v2/pages/9999/` | 404 | ✔ (본문 ❓) |
+| F-API-004 | 조회 조건 | 거르기 · 정렬 | — | `?slug=` · `?search=` · `?order=` · `?type=` | `slug=anpan` → 1건(id 35), `search=bread` → 6건, `order=title&limit=3` → 첫 항목 About. 정의되지 않은 필드(`fields=origin`) → 400 `{"message":"unknown fields: origin"}`. 추가 확인: `type=breads.BreadPage` → 11건, `child_of=61` → 6건, `slug=nope` → 0건, `order=-title&limit=2` → 「Welcome to the Wagtail Bakery!」 · 「Vik」, `locale=en` → 30건, `locale=de` → 404 `{"message":"No Locale matches the given query."}`, `fields=title` → 기본 키와 같음. 목록의 기본 순서는 페이지 트리 순서 | ✔ |
+| F-API-005 | 오류 응답 | 없는 리소스 | — | `/api/v2/pages/9999/` · `/api/v2/documents/1/` · `/api/v2/` | 404. 본문 `{"message":"No Page matches the given query."}` · `{"message":"No Document matches the given query."}`. `/api/v2/`(루트)는 JSON이 아닌 HTML 404 페이지 | ✔ |
 | F-API-006 | 이미지 목록 · 상세 | 그림 데이터 | 이미지 37 | `/api/v2/images/` | 총 37개, 항목에 `download_url`(예: `/media/original_images/…`) 등 | ✔ 일부 |
 | F-API-007 | 문서 목록 | 문서 데이터 | 문서 0 | `/api/v2/documents/` | `{"meta":{"total_count":0},"items":[]}` | ✔ |
 | F-API-008 | 주소 값 | 응답 안의 URL | Site 설정 | 아무 응답 | `html_url` · `detail_url`이 `http://127.0.0.1:8000/…`(Site의 호스트 · 포트). 서버 포트와 무관 | ✔ 🐞 환경 의존 |
@@ -173,8 +173,8 @@
 | ID | 데이터 | 케이스 | 선정 근거 |
 |---|---|---|---|
 | 001 | S0 페이지 30(API 노출) = 홈 1 · 빵 인덱스 1 + 빵 11 · 매장 인덱스 1 + 매장 6 · 블로그 인덱스 1 + 글 6 · 갤러리 1 · 문의 1 · About 1 | 정상: 총 30, 첫 쪽 20개 / 상태: 비공개 페이지는 안 나옴 / 정상: 키 집합이 정확히 위와 같음(여분 키 없음) | 완료 조건이 「항목 이름과 값이 그대로」 |
-| 002 | 같음 | 직전: `limit=19` → 19 / 경계: `limit=20` → 20 / 직후: `limit=21` → 400 / 경계: `offset=29` → 1건 ❓ / 직후: `offset=30` → 0건 ❓ / 비정상: `limit=abc` ❓ / `limit=-1` ❓ | 한도 20의 양쪽 |
-| 004 | S0 | 정상: `slug` 일치 1건 · 불일치 0건 ❓ / 정상: `type=breads.BreadPage` → 11건 ❓ / 비정상: 정의되지 않은 필드 → 400 / 정상: `order=-title` ❓ | 지원 조건이 여러 개 |
+| 002 | 같음 | 직전: `limit=19` → 19 / 경계: `limit=20` → 20 / 직후: `limit=21` → 400 / 경계: `offset=29` → 1건(About) ✔ / 직후: `offset=30` · `31` → 0건 ✔ / 경계: `limit=0` → 0건 ✔ / 비정상: `limit=abc` · `limit=-1` → 400 ✔ | 한도 20의 양쪽 |
+| 004 | S0 | 정상: `slug=anpan` 1건 · `slug=nope` 0건 ✔ / 정상: `type=breads.BreadPage` → 11건 ✔ / 비정상: 정의되지 않은 필드 → 400 ✔ / 정상: `order=-title` ✔ / 비정상: 없는 로케일 → 404 ✔ | 지원 조건이 여러 개 |
 | 008 | Site `127.0.0.1:8000` | 상태: Site 호스트가 다르면 URL의 호스트가 따라 바뀜(테스트 환경에서는 Site를 고정하거나 호스트를 정규화해 비교) | 환경 의존 값 |
 
 ### DATA — 데이터 보존
@@ -201,9 +201,9 @@
 | F-COMMON-005 | 갤러리 | 이미지 모음 | 컬렉션 선택 | `/gallery/` | 선택된 컬렉션(「Bakeries」)의 이미지 11개와 캡션(제목). 컬렉션이 없으면 비어 있음 | ✔ 개수 |
 | F-COMMON-006 | 푸터 | 저작권 · 링크 | FooterText | 아무 화면 | 소셜 링크 3개(GitHub · Twitter · wagtail.org) + FooterText 내용(「Copyright The Wagtail Bakery, 2019…」). FooterText가 없으면 빈 문구 | ✔ 문구 / ☐ 아이콘 |
 | F-COMMON-007 | 본문 블록 5종 | 본문 표현 | StreamField | 본문이 있는 화면 | 제목: 크기(h2~h4)에 맞는 태그, 크기 비어 있으면 **아무것도 안 나옴**(🐞 `heading_block.html`). 문단 · 이미지(figure + 「캡션 - 출처」) · 인용(`blockquote`: 본문 + 출처) · 영상 임베드 | ✔ 일부 |
-| F-COMMON-008 | `<head>` · body 클래스 | 제목 · 설명 | 페이지 | 아무 화면 | `<title>` = 「Wagtail demo bakery 」+ (`seo_title` 또는 제목). 메타 설명 = `search_description`. `<body class="template-<모델 이름>">`. 검색 화면은 페이지 객체가 없어 제목이 「Wagtail demo bakery」만(🐞, 검색 템플릿의 `block title`이 포함된 템플릿 때문에 적용 안 됨) | ✔ 일부 |
+| F-COMMON-008 | `<head>` · body 클래스 | 제목 · 설명 | 페이지 | 아무 화면 | `<title>` = 「Wagtail demo bakery 」+ (`seo_title` 또는 제목). 메타 설명 = `search_description`. `<body class="template-<모델 이름>">`. 검색 · 태그 필터 · 404 화면은 페이지 객체(`self`)가 없어 제목이 「Wagtail demo bakery」뿐이고 body 클래스가 `template-`(🐞, 검색 템플릿의 `block title`은 포함된 템플릿이라 적용 안 됨). 예: 홈 → 「Wagtail demo bakery Home」(`seo_title` 우선) · `template-home-page`, 글 상세 → 「Wagtail demo bakery Tracking Wild Yeast」 · `template-blog-page`, 문의 → `template-form-page`, 갤러리 → `template-gallery-page`, About → `template-standard-page`, 빵 인덱스 → `template-breads-index-page`, 매장 상세 → `template-location-page`. 메타 설명은 모든 화면에서 빈 값 | ✔ |
 | F-COMMON-009 | 슬래시 이동 | 주소 호환 | — | `/about` · `/search` | 301 → 슬래시 있는 주소 | ✔ |
-| F-COMMON-010 | 404 | 없는 주소 | — | `/no-such-page/` | 404. `DEBUG=True`이면 Django 디버그 화면, `DEBUG=False`이면 `404.html` | ✔ DEBUG / ❓ 정식 404 |
+| F-COMMON-010 | 404 | 없는 주소 | — | `/no-such-page/` | 404. `DEBUG=True`이면 Django 디버그 화면, `DEBUG=False`이면 `404.html`: 일반 레이아웃(메뉴 · 푸터) 안에 「Page not found / Sorry, this page could not be found.」, `<title>` 「Wagtail demo bakery」. `DEBUG=False`에서는 `/test404/` · `/test500/`도 404 | ✔ DEBUG · 정식 404 (정식 500은 ❓) |
 | F-COMMON-011 | 사이트맵 | 크롤러 | — | `/sitemap.xml` | `<loc>` 30개(live 페이지 전체) | ✔ |
 | F-COMMON-012 | 개발용 서빙 | 정적 · 미디어 · 파비콘 | `DEBUG=True` | `/static/…` · `/media/…` · `/favicon.ico` | 파일 응답, 파비콘은 `img/bread-favicon.ico`로 리다이렉트 | ◇ |
 
@@ -224,7 +224,7 @@
 |---|---|---|---|---|
 | I-01 | 태그 단추와 태그 필터 | F-BLOG-002 · 003 · 006 | 단추에 보이는 태그마다 필터 화면에 최소 1개 글. 글 상세의 태그 링크 = 단추의 링크 | `blog/models.py:213-219`, 태그 5개(bike…)는 단추 없음 |
 | I-02 | 메뉴와 페이지 상태 | F-MENU-001 · 002 · COMMON-011 | 비공개 처리 → 메뉴 · 목록 · 검색 · API · 사이트맵에서 모두 사라짐 | `.live()` 사용처 전반 |
-| I-03 | 홈 추천 섹션과 인덱스 | F-COMMON-002 · BREAD-001 · LOCATION-001 · BLOG-001 | 홈의 Breads 섹션 항목은 빵 목록의 앞 4개와 같은 집합(`children()` 정렬 = 트리 순서이고 빵 목록은 최신순이라 **같지 않을 수 있음** ❓) | `breads/models.py:189-190` vs `:182-184` |
+| I-03 | 홈 추천 섹션과 인덱스 | F-COMMON-002 · BREAD-001 · LOCATION-001 · BLOG-001 | ✔ **섹션과 목록은 같은 순서가 아니다**: 홈 Breads 섹션 = Anadama · Anpan · Appam · Arepa(트리 순서), 빵 목록 = Bolani · Black bread · …(최신순) / 홈 Locations 섹션 = Hof · Reykjavik · Vik(트리 순서), 목록 = 제목순 / 홈 Blog 섹션 6개 = Tracking Wild Yeast · Bread and Circuses · The Great Icelandic Baking Show · …(트리 순서), 목록 = 날짜 내림차순. 홈의 섹션은 `children()`의 트리 순서를 쓴다 | `breads/models.py:189-190` vs `:182-184`, 응답 확인 |
 | I-04 | 검색 · 기록 · 색인 | F-SEARCH-002 · 006 | 검색할 때마다 기록 +1. 페이지 게시 상태 변경 뒤 색인이 반영되어야 결과가 바뀜(`update_index`) | `load_initial_data.py`가 색인을 갱신 |
 | I-05 | 문의 제출과 저장 · 메일 | F-CONTACT-004 · DATA-005 | 제출 1회 = 저장 +1 = 메일 1통 = 감사 화면 | `base/models.py:330-367` |
 | I-06 | API · 사이트맵 · DB 수 | F-API-001 · COMMON-011 · DATA-001 | `total_count` 30 = `<loc>` 30 = live 페이지 수 | 실제 응답 |
@@ -252,24 +252,30 @@
 15. `get_footer_text`가 `FooterText.objects.first()`를 두 번 조회
 16. 홈 추천 섹션 3개의 표시 개수가 4 · 3 · 6으로 서로 다름
 17. 빵 상세의 `Origin` 줄바꿈이 HTML에서 한 줄로 합쳐짐
+18. 공백만 있는 검색어(`?q=%20` · 탭 · `+` · 공백 2개)가 500 오류(`search/views.py:27`, Wagtail SQLite 검색 백엔드 안). 새 판에서 달라지면 「재현할지 기대값을 바꿀지」 사용자에게 묻는다
+19. 태그 필터 화면(`/blog/tags/<태그>/`)에서 메뉴 강조 · 경로 표시 · `<title>`의 제목 부분 · body 클래스가 빠짐(`render(request, …)`에 페이지 객체를 넘기지 않음, `blog/models.py:198`) — `self` 변수에 기대는 전 화면 로직과 같은 뿌리(gap T1)
+20. 문의 폼은 Subject의 오류만 표시(`form_page.html:29-35`); 다른 4개 항목의 오류는 문구 없이 폼만 다시 나옴
+21. 홈 추천 섹션 3개가 트리 순서를 쓰므로 각 목록 화면의 순서와 다름(I-03)
 
-**❓ 확인하지 못한 것(확인 방법)**
-| # | 항목 | 확인 방법 |
+**❓ 확인 결과 (처음 14건 → 확인 3건 남음: U-7의 500.html · U-9의 접두사 경계 · U-11 브라우저)**
+| # | 항목 | 결과 |
 |---|---|---|
-| U-1 | `/blog/tags/bike/`(글 없는 태그) 화면 | 원본 서버 GET |
-| U-2 | 없는 태그 안내 메시지의 실제 표시 | 쿠키를 유지한 GET → `/blog/`의 메시지 영역 |
-| U-3 | 검색 `bread`의 6번째 결과 · 대소문자 · 빈 공백 · `q` 누락 | 원본 서버 GET(DB 복사본) |
-| U-4 | 같은 검색의 반복 기록 방식(행 증가 vs 횟수 증가) | DB 복사본 + `Query` 조회 |
-| U-5 | 문의 이메일 형식 오류의 오류 문구, CSRF 403 | DB 복사본 POST |
-| U-6 | 메일(콘솔 백엔드) 1통의 내용 | 테스트의 메일 outbox |
-| U-7 | 정식 `404.html` · `500.html`의 내용 | `DEBUG=False` 임시 설정 서버 |
-| U-8 | API `?type=` 단독 · `offset` 경계 · `limit` 비정상 값 · 404 본문 | 원본 서버 GET |
-| U-9 | 메뉴 active의 접두사 경계 · `has-submenu` 동작 | 새 데이터 + 서버 응답 |
-| U-10 | 홈 추천 섹션의 항목 집합과 빵 목록의 관계(I-03) | 원본 서버 GET |
-| U-11 | ☰ 메뉴 · 드롭다운 · 지도 · 아이콘 · 화면 모양 | **사람이 브라우저로** |
-| U-12 | 매장 `lat_long` 공백 형식의 지도 사용 | 사람이 브라우저로 / 스크립트 확인 |
-| U-13 | 로케일 접두사 · 다국어 라우팅(`WAGTAIL_I18N_ENABLED`) | 원본 서버 GET `/de/` 등 |
-| U-14 | 리다이렉트 설정(`wagtail.contrib.redirects`)이 DB에 있는지 | DB 조회 |
+| U-1 | `/blog/tags/bike/`(글 없는 태그) 화면 | ✔ 200 + 「Viewing all blog posts by bike」 + 「Oh, snap…」 |
+| U-2 | 없는 태그 안내 메시지의 실제 표시 | ✔ 이동 직후 `/blog/`에 「There are no blog posts tagged with "nosuchtag"」가 한 번 보이고 다음 요청에서 사라짐 |
+| U-3 | 검색 결과 6건 · 대소문자 · 공백 · `q` 누락 | ✔ F-SEARCH-002 · 004 (공백만 → 500 🐞18) |
+| U-4 | 같은 검색의 반복 기록 방식 | ✔ 같은 행, 오늘 날짜 횟수 증가 (F-SEARCH-006) |
+| U-5 | 문의 오류 문구 · CSRF | ✔ Subject만 문구 표시 🐞20, CSRF 403 |
+| U-6 | 메일 내용 | ✔ 제목 · 보내는 사람 · 받는 사람 · 본문 5줄 (F-CONTACT-004) |
+| U-7 | 정식 `404.html` · `500.html` | ✔ 404.html 확인. **500.html은 ❓ 남음**(500을 일으키는 화면(`?q=%20`)이 있으나 `DEBUG=False`에서의 출력은 확인 안 함) |
+| U-8 | API 경계 · 비정상 값 · 404 본문 | ✔ F-API-002 · 004 · 005 |
+| U-9 | 메뉴 active의 접두사 경계 · `has-submenu` | ✔ `has-submenu` · 드롭다운 확인. **접두사 경계(`/breads-extra/` 같은 경로)는 ❓ 남음**(새 데이터가 필요) |
+| U-10 | 홈 추천 섹션과 목록의 관계 | ✔ 순서가 다름(I-03, 🐞21) |
+| U-11 | ☰ 메뉴 · 드롭다운 열림 · 지도 · 아이콘 · 화면 모양 | ☐ **사람이 브라우저로 — 남음** |
+| U-12 | 매장 `lat_long` 공백 형식 | ✔ 코드 확인: `lat`/`long`이 따옴표 없는 JS 숫자 리터럴(`location_page.html:93-94,101-102`)이라 공백이 있어도 유효. 지도 렌더링 자체는 ☐ U-11 |
+| U-13 | 로케일 접두사 · 다국어 라우팅 | ✔ `/de/` · `/ar/` · `/en/` · `/de/breads/` 모두 404 |
+| U-14 | 리다이렉트 설정 | ✔ 0건(`Redirect` 테이블 비어 있음) |
+
+**추가로 확인한 상태 변화(I-02 근거, DB 복사본에서 블로그 글 wild-yeast와 About을 비공개로 바꾼 뒤):** 메뉴에서 About 사라짐 · `/blog/` 목록 5개 · 홈 Blog 섹션 5개 · `/about/` · `/blog/wild-yeast/` · API 상세(id 62)가 404 · 검색 `yeast` 0건 · API `total_count` 28 · 사이트맵 `<loc>` 28 · 태그 단추는 8개 그대로(다른 글에 붙어 있어서) · 태그 yeast → 2개, fermentation → 1개. 즉 「비공개 → 메뉴 · 목록 · 검색 · API · 사이트맵에서 모두 빠짐」이 확인됨.
 
 ## 6. 최종 검토
 
@@ -284,8 +290,8 @@
 
 **사용자가 판단할 것**
 1. **도메인 추가 제안**: 홈 · About · 갤러리 · 푸터 · 404 · 사이트맵이 `COMMON`에 몰려 있다(12개). `HOME` · `GALLERY`로 나누려면 `CLAUDE.md` §5 도메인 목록에 승인이 필요하다. 지금은 `COMMON`으로 두었다.
-2. **원본 버그 17건**을 지키는 방식(기대값으로 고정하고 표시) — `CLAUDE.md` 제약 3번 그대로 적용했다. 특히 **화 · 목요일 영업 상태**는 새 판에서 우연히 고쳐질 수 있어, 그때 「재현할지 기대값을 바꿀지」를 물어야 한다.
-3. **❓ 14건**은 4단계(테스트 구축) 전에 확인해 채우는 것을 추천한다(대부분 원본 서버 GET). 진행하라고 하시면 이어서 하겠다.
+2. **원본 버그 21건**을 지키는 방식(기대값으로 고정하고 표시) — `CLAUDE.md` 제약 3번 그대로 적용했다. 특히 **화 · 목요일 영업 상태**와 **공백 검색어의 500 오류**는 새 판에서 우연히 달라질 수 있어, 그때 「재현할지 기대값을 바꿀지」를 사용자에게 물어야 한다(500 오류를 그대로 재현하는 것은 비현실적이므로 새 판에서 정상 처리되면 기대값 변경을 제안한다).
+3. **남은 ❓ 3건**: 500.html(`DEBUG=False`의 500 화면) · 메뉴 접두사 경계(새 데이터) · ☰ 메뉴 등 브라우저 동작(U-11)이다. 앞의 둘은 테스트 구축 단계에서 해소할 수 있다.
 4. ☐ 브라우저 확인 항목(U-11 · U-12)은 사람이 해 주셔야 한다.
 
 ## 7. ID 목록(자동 점검 대상)
